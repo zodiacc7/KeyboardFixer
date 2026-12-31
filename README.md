@@ -9,6 +9,7 @@
 
 ### امکانات
 - کار با هر چیدمان کیبوردی که در ویندوز نصب است (نقشه‌ی کلیدها از خود ویندوز خوانده می‌شود و در کد ثابت نیست).
+- منوی **درباره** (About) برای نمایش نسخه، توضیح و لنک پروژه.
 - چند میان‌بر، که هر کدام یکی از این دو نوع است:
   - **دوطرفه:** بین دو چیدمان، با تشخیص خودکار جهت تبدیل.
   - **یک‌طرفه:** تبدیل هر متنی به یک زبان مقصد.
@@ -54,6 +55,7 @@ Example: `lk d; fvkhli ;,]; fvhd ,dkn,c ldo,hil` → `من یک برنامه ک�
 
 ### Features
 - Works with any keyboard layout installed in Windows. Layout maps are read from Windows, not hard-coded.
+- An **About** tab showing the version, description, author and project link.
 - Multiple shortcuts, each either:
   - **Two-way:** between two layouts, direction detected automatically.
   - **One-way:** converts any text into a target layout.
@@ -86,4 +88,4 @@ Settings are stored in `%APPDATA%\KeyboardFixer\settings.ini`.
 - The executable is not code-signed, so Windows SmartScreen may warn on first run.
 
 ### License
-Not specified yet. Add a LICENSE file before publishing.
+Released under the [MIT License](LICENSE).

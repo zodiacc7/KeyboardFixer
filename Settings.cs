@@ -144,14 +144,17 @@ static class Hotkeys
         var parts = s.Split('+');
         for (int i = 0; i < parts.Length - 1; i++)
         {
-            switch (parts[i].Trim())
-            {
-                case "Ctrl": mods |= Native.MOD_CONTROL; break;
-                case "Alt": mods |= Native.MOD_ALT; break;
-                case "Shift": mods |= Native.MOD_SHIFT; break;
-                case "Win": mods |= Native.MOD_WIN; break;
-                default: return false;
-            }
+                switch (parts[i].Trim())
+                {
+                    case "Ctrl":
+                    case "Control": mods |= Native.MOD_CONTROL; break;
+                    case "Alt":
+                    case "Menu": mods |= Native.MOD_ALT; break;
+                    case "Shift": mods |= Native.MOD_SHIFT; break;
+                    case "Win":
+                    case "Windows": mods |= Native.MOD_WIN; break;
+                    default: return false;
+                }
         }
         Keys k;
         if (!Enum.TryParse(parts[parts.Length - 1].Trim(), true, out k)) return false;

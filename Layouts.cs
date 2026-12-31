@@ -30,13 +30,20 @@ static class Layouts
     public static void Refresh()
     {
         var list = new List<Layout>();
-        int n = Native.GetKeyboardLayoutList(0, null);
-        if (n > 0)
+        try
         {
-            var hkls = new IntPtr[n];
-            n = Native.GetKeyboardLayoutList(n, hkls);
-            for (int i = 0; i < n; i++) list.Add(Build(hkls[i]));
+            int n = Native.GetKeyboardLayoutList(0, null);
+            if (n > 0)
+            {
+                var hkls = new IntPtr[n];
+                n = Native.GetKeyboardLayoutList(n, hkls);
+                for (int i = 0; i < n; i++)
+                {
+                    try { list.Add(Build(hkls[i])); } catch { }
+                }
+            }
         }
+        catch { return; } // keep the previous list if Windows layout enumeration fails
 
         // Names: language name, with " #2" etc. when the same language is installed twice.
         var counts = new Dictionary<int, int>();
@@ -101,7 +108,7 @@ static class Layouts
                 if ((m & 2) != 0) { st[0x11] = 0x80; st[0xA2] = 0x80; st[0x12] = 0x80; st[0xA5] = 0x80; }
 
                 sb.Clear();
-                // flag 4: do not change the dead-key state of the system
+                // flag 4: keyboard state is not changed (Windows 10, version 1607 and newer)
                 int n = Native.ToUnicodeEx(vk, sc, st, sb, sb.Capacity, 4, hkl);
                 if (n != 1) continue;
                 char c = sb[0];

@@ -1,0 +1,16 @@
+# .NET build output
+bin/
+obj/
+
+# Visual Studio
+*.user
+*.suo
+.vs/
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Release artifacts
+*.zip
+*.7z

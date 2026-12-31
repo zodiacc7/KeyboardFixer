@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -79,7 +79,6 @@ class MainForm : Form
 
         settings = Settings.Load();
         if (!File.Exists(Settings.FilePath)) settings.Save();
-        RegisterAll();
 
         Loc.En = settings.English;
         Theme.Dark = settings.Dark;
@@ -87,6 +86,9 @@ class MainForm : Form
         BuildTrayMenu();
         tray = new NotifyIcon { Icon = LoadIcon(), Text = "KeyboardFixer", Visible = true, ContextMenuStrip = trayMenu };
         tray.DoubleClick += (s, e) => ShowSettings();
+
+        string regFail = RegisterAll();
+        if (!string.IsNullOrEmpty(regFail)) Warn(regFail);
 
         Application.Idle += WarmUpOnce;
         if (!startHidden) BeginInvoke(new Action(ShowSettings));
@@ -116,6 +118,12 @@ class MainForm : Form
         trayMenu.Items.Add(Loc.S("tray_settings"), null, (s, e) => ShowSettings());
         trayMenu.Items.Add(new ToolStripSeparator());
         trayMenu.Items.Add(Loc.S("tray_exit"), null, (s, e) => ExitApp());
+    }
+
+    // Tells the user (via a tray balloon) that some shortcuts could not be registered.
+    void Warn(string msg)
+    {
+        try { tray.ShowBalloonTip(4000, "KeyboardFixer", msg, ToolTipIcon.Warning); } catch { }
     }
 
     string RegisterAll()

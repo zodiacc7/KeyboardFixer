@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Windows.Forms;
 
 static class Theme
@@ -174,10 +175,17 @@ class HotkeyBox : TextBox
         Text = Hotkeys.Display(Value);
     }
 
-    protected override bool IsInputKey(Keys keyData) { return true; }
+    protected override bool IsInputKey(Keys keyData) { return keyData != Keys.Tab; }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        // Escape: clear the box and pass the key through, so a dialog can cancel.
+        if (e.KeyCode == Keys.Escape)
+        {
+            SetValue("");
+            base.OnKeyDown(e);
+            return;
+        }
         e.Handled = true;
         e.SuppressKeyPress = true;
         switch (e.KeyCode)
@@ -187,7 +195,6 @@ class HotkeyBox : TextBox
             case Keys.Menu:
             case Keys.LWin:
             case Keys.RWin:
-            case Keys.Escape:
                 return;
         }
         bool fkey = e.KeyCode >= Keys.F1 && e.KeyCode <= Keys.F24;
@@ -367,6 +374,9 @@ class SettingsForm : Form
     ChoiceBox segLang, segTheme;
     readonly Panel pageGen = new Panel();
     readonly Panel pageRules = new Panel();
+    readonly Panel pageAbout = new Panel();
+
+    const string RepoUrl = "https://github.com/zodiacc7/KeyboardFixer";
     readonly ToggleSwitch tStartup = new ToggleSwitch();
     readonly ToggleSwitch tDigits = new ToggleSwitch();
     readonly ToggleSwitch tSwitch = new ToggleSwitch();
@@ -406,14 +416,14 @@ class SettingsForm : Form
         header.Controls.Add(icon);
         header.Controls.Add(Theme.MakeLabel(Loc.S("title_short"), X(62, 320), 12, 320, 32, Theme.Title, Theme.Text));
 
-        tabs.Items = new[] { Loc.S("tab_general"), Loc.S("tab_rules") };
+        tabs.Items = new[] { Loc.S("tab_general"), Loc.S("tab_rules"), Loc.S("tab_about") };
         tabs.Location = new Point(X(20, 420), 52);
         tabs.Size = new Size(420, 30);
         tabs.SelectedChanged += (s, e) => SelectPage(tabs.SelectedIndex);
         header.Controls.Add(tabs);
         Controls.Add(header);
 
-        foreach (var p in new[] { pageGen, pageRules })
+        foreach (var p in new[] { pageGen, pageRules, pageAbout })
         {
             p.Location = new Point(0, 92);
             p.Size = new Size(W, 300);
@@ -422,6 +432,7 @@ class SettingsForm : Form
         }
         BuildGeneral();
         BuildRules();
+        BuildAbout();
 
         // footer
         var footer = new Panel { Location = new Point(0, 392), Size = new Size(W, 52), BackColor = Theme.Card };
@@ -501,6 +512,50 @@ class SettingsForm : Form
         tabs.SelectedIndex = i;
         pageGen.Visible = i == 0;
         pageRules.Visible = i == 1;
+        pageAbout.Visible = i == 2;
+    }
+
+    // About page: name, version, description, author and the project link.
+    void BuildAbout()
+    {
+        pageAbout.Controls.Add(Theme.MakeLabel(Loc.S("tab_about"), X(24, 412), 10, 412, 24, Theme.Bold, Theme.Text));
+
+        var icon = new Panel { Location = new Point(X(24, 48), 34), Size = new Size(48, 48), BackColor = Theme.Card };
+        icon.Paint += (s, e) =>
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var br = new SolidBrush(Theme.Accent))
+                g.FillPath(br, Theme.Rounded(new Rectangle(0, 0, 47, 47), 10));
+            TextRenderer.DrawText(g, "K", Theme.Title, new Rectangle(0, 0, 48, 48), Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        };
+        pageAbout.Controls.Add(icon);
+
+        pageAbout.Controls.Add(Theme.MakeLabel("KeyboardFixer", X(84, 300), 42, 300, 30, Theme.Title, Theme.Text));
+        pageAbout.Controls.Add(Theme.MakeLabel(Loc.S("about_version") + AppVersion(), X(84, 300), 76, 300, 20, Theme.Small, Theme.Muted));
+
+        pageAbout.Controls.Add(new Panel { Location = new Point(X(24, 412), 108), Size = new Size(412, 1), BackColor = Theme.Border });
+        pageAbout.Controls.Add(Theme.MakeLabel(Loc.S("about_desc"), X(24, 412), 122, 412, 78, Theme.Body, Theme.Text));
+
+        pageAbout.Controls.Add(Theme.MakeLabel(Loc.S("about_author") + Loc.S("about_author_name"), X(24, 412), 212, 412, 20, Theme.Small, Theme.Muted));
+
+        pageAbout.Controls.Add(new Panel { Location = new Point(X(24, 412), 242), Size = new Size(412, 1), BackColor = Theme.Border });
+        pageAbout.Controls.Add(Theme.MakeLabel(Loc.S("about_repo"), X(24, 412), 252, 412, 20, Theme.Small, Theme.Muted));
+        var lnk = Theme.MakeLabel(RepoUrl, X(24, 412), 274, 412, 20, Theme.Small, Theme.Accent);
+        lnk.Cursor = Cursors.Hand;
+        lnk.Click += (s, e) => { try { System.Diagnostics.Process.Start(RepoUrl); } catch { } };
+        pageAbout.Controls.Add(lnk);
+    }
+
+    static string AppVersion()
+    {
+        try
+        {
+            var v = Assembly.GetExecutingAssembly().GetName().Version;
+            return v != null ? v.ToString(3) : "1.0.0";
+        }
+        catch { return "1.0.0"; }
     }
 
     // one row: a control on the row, with a separator line under it

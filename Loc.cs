@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 // All UI strings in Persian (index 0) and English (index 1).
 static class Loc
@@ -57,6 +57,12 @@ static class Loc
         {"err_hotkey", new[]{"میان‌بر را تعیین کنید.", "Set a shortcut."}},
         {"tray_settings", new[]{"تنظیمات", "Settings"}},
         {"tray_exit", new[]{"خروج کامل", "Exit"}},
+        {"tab_about", new[]{"درباره", "About"}},
+        {"about_version", new[]{"نسخه ", "Version "}},
+        {"about_desc", new[]{"ابزار کوچک ویندوز برای اصلاح متنی که با چیدمان اشتباه کیبورد تایپ شده است. متن را انتخاب کنید و میان‌بر را فشار دهید؛ متن انتخاب‌شده با همان متنی جایگزین می‌شود که همین کلیدها در چیدمان دیگر تولید می‌کنند.", "A small Windows tool that fixes text typed with the wrong keyboard layout. Select the text and press a shortcut: the selection is replaced with the text the same keys would produce on another layout."}},
+        {"about_author", new[]{"تهیه‌شده توسط ", "Made by "}},
+        {"about_author_name", new[]{"زودیاک‌سی", "zodiacc7"}},
+        {"about_repo", new[]{"کدهای برنامه در گیت‌هاب:", "Source code on GitHub:"}},
     };
 
     public static string S(string key)
