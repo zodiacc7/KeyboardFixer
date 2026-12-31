@@ -6,6 +6,9 @@ on:
     paths: [ "*.cs", "*.csproj", ".github/workflows/build.yml" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -20,12 +23,13 @@ jobs:
       - name: Build (Release)
         run: dotnet build -c Release KeyboardFixer.csproj
 
-      - name: Collect artifacts
+      - name: Collect release files
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release | Out-Null
           Copy-Item bin\Release\net48\KeyboardFixer.exe release\KeyboardFixer.exe
-          Copy-Item app.ico release\app.ico -ErrorAction SilentlyContinue
+          Copy-Item README.md release\README.md -ErrorAction SilentlyContinue
+          Copy-Item LICENSE release\LICENSE -ErrorAction SilentlyContinue
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -33,3 +37,10 @@ jobs:
           name: KeyboardFixer-v1
           path: release\KeyboardFixer.exe
           if-no-files-found: error
+
+      - name: Attach to release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          files: release\KeyboardFixer.exe
+          fail_on_unmatched_files: false
