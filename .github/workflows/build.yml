@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+    branches: [ "**" ]
+    paths: [ "*.cs", "*.csproj", ".github/workflows/build.yml" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build (Release)
+        run: dotnet build -c Release KeyboardFixer.csproj
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Copy-Item bin\Release\net48\KeyboardFixer.exe release\KeyboardFixer.exe
+          Copy-Item app.ico release\app.ico -ErrorAction SilentlyContinue
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyboardFixer-v1
+          path: release\KeyboardFixer.exe
+          if-no-files-found: error
